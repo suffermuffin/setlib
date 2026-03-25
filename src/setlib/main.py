@@ -1,7 +1,12 @@
-import sys, os, json, logging, logging.config
+import json
+import logging
+import logging.config
+import os
+import sys
 from logging.handlers import RotatingFileHandler
 
-from .config import SETTINGS, FILE_CONFIG, FILE_FORMAT, QUIET_LOGGERS, CONSOLE_FORMAT
+from .config import (CONSOLE_FORMAT, FILE_CONFIG, FILE_FORMAT, QUIET_LOGGERS,
+                     SETTINGS)
 
 
 def setup_path():
