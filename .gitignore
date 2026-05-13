@@ -1,2 +1,6 @@
 __pycache__
 setlib.egg-info
+*.log
+test.py
+uv.lock
+.env
