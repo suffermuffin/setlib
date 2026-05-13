@@ -5,8 +5,9 @@
 ## Features
 
 - **Environment Path Setup**: Easily add custom paths to the Python path.
-- **Logging Configuration**: Configure logging to file and/or console with customizable formats and levels.
-- **Quiet Noisy Loggers**: Suppress verbose logging from specific libraries like `minio`, `pika`, and `matplotlib`.
+- **Format Presets**: Choose from `simple`, `rich` (with ANSI colors), `minimal`, or `default` logging formats.
+- **Separate Log Levels**: Configure different log levels for file and console handlers independently.
+- **Flexible Logging**: Configure logging to file and/or console with rotating file handler support.
 - **Environment Variable Support**: Load settings from environment variables using `.env` files.
 
 ## Installation
@@ -21,28 +22,51 @@ pip install -e . setlib
 
 ### Basic Setup
 
-1. **Create a `.env` file** (optional) to override default settings:
+```python
+from setlib import setup_environment
 
-    ```env
-    PYTHONPATH=/path/to/your/code
-    LOG_LEVEL=DEBUG
-    LOG_FILE=logs/myapp.log
-    LOG_TO_FILE=true
-    LOG_TO_CONSOLE=true
+# This will set up both the Python path and logging
+setup_environment()
+```
 
-2. **Either use default settings**
-    ```env
-    PYTHONPATH=.
-    LOG_LEVEL=INFO
-    LOG_FILE=logs/app.log
-    LOG_CONFIG=None
-    LOG_TO_FILE=true
-    LOG_TO_CONSOLE=true
-    ```
+### Configuration
 
-3. **Or use your own config**
-    ```env
-    LOG_CONFIG="<path/to/your/config.json>"
-    ```
+Settings are loaded from environment variables or a `.env` file. Create a `.env` file to customize:
 
-    Note: `LOG_CONFIG` is optional. If provided, it should be a path to a JSON file containing logging configuration.
+```env
+PYTHONPATH=/path/to/your/code
+
+# Console logging settings
+LOG_FMT=rich              # Options: simple, rich, default, minimal
+LOG_LEVEL=INFO            # Log level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+LOG_TO_FILE=true          # Enable file logging
+LOG_TO_CONSOLE=true       # Enable console logging
+
+# Rotating file handler settings
+RFH_FMT=simple            # Format for file logs
+RFH_LEVEL=DEBUG           # File log level
+RFH_FILENAME=logs/app.log # Log file path
+RFH_MAXBYTES=5000000      # Max file size in bytes before rotation
+RFH_BACKUPCOUNT=3         # Number of backup files to keep
+RFH_ENCODING=utf8         # File encoding
+RFH_MODE=a                # File mode (a = append)
+RFH_DELAY=false           # Delay file handler creation
+RFH_ERRORS=null           # Error handling strategy
+```
+
+### Functions
+
+- **`setup_environment()`** - Sets up both Python path and logging
+- **`setup_path()`** - Adds `PYTHONPATH` to `sys.path`
+- **`setup_logging()`** - Configures logging for console and/or file
+- **`setup_file_logging(logger)`** - Add rotating file handler to a logger
+- **`setup_console_logging(logger)`** - Add console handler to a logger
+- **`set_logger_level(name, level)`** - Set log level for a specific logger
+- **`remove_handlers(logger)`** - Clear all handlers from a logger
+
+### Format Options
+
+- **`simple`** - `"%(asctime)s | %(levelname)-8s | %(name)-25s | %(message)s"`
+- **`rich`** - `simple` format with ANSI color codes
+- **`minimal`** - `"%(asctime)s : %(levelname)s : %(name)s : %(message)s"`
+- **`default`** - Standard Python logging format
